@@ -13,12 +13,13 @@ export function wordsOf(text) {
 }
 const list = (values, most) => (Array.isArray(values) ? values : values ? [values] : []).slice(0, most)
   .map((v) => String(v).replace(/[\s,]+/g, " ").trim()).filter(Boolean).join(",");
+const genresOf = (m) => list(m.genres, 6) || list(m.genre, 6);
 
 export function factsFile(metas) {
   const films = new Map();
   for (const m of metas) {
     const number = String(m.moviedb_id ?? "").split(".")[0];
-    if (/^\d{1,9}$/.test(number) && !films.has(number) && list(m.genres || m.genre, 6)) films.set(number, m);
+    if (/^\d{1,9}$/.test(number) && !films.has(number) && genresOf(m)) films.set(number, m);
   }
   const seenIn = new Map();
   for (const m of films.values()) for (const w of wordsOf(m.description)) seenIn.set(w, (seenIn.get(w) || 0) + 1);
@@ -27,7 +28,7 @@ export function factsFile(metas) {
     number,
     (String(m.year || m.releaseInfo || "").match(/\d{4}/) || [""])[0],
     Number(m.imdbRating) > 0 ? m.imdbRating : "",
-    list(m.genres || m.genre, 6), list(m.cast, 6), list(m.director, 3),
+    genresOf(m), list(m.cast, 6), list(m.director, 3),
     wordsOf(m.description).filter((w) => seenIn.get(w) > 1 && seenIn.get(w) <= most)
       .sort((a, b) => seenIn.get(a) - seenIn.get(b) || (a < b ? -1 : 1)).slice(0, 12).join(","),
   ].join("\t") + "\n").join("");

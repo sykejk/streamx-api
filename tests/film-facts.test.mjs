@@ -19,3 +19,6 @@ test("missing fields are empty, never the word undefined", () => {
   assert.equal(line.split("\t").length, 7);
   assert.doesNotMatch(line, /undefined|null/);
 });
+test("an empty genres list doesn't hide the genre field", () => {
+  assert.match(factsFile([film(7, { genres: [], genre: ["War"] })]), /\tWar\t/);
+});
